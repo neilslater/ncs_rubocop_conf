@@ -23,8 +23,7 @@ the effective configuration and profile fixtures before release.
   for files matching `**/ext/**/extconf.rb`, including arbitrary globals in
   those files. Other checks still run there; globals elsewhere remain checked.
 
-Consumers should pin an immutable Git tag. Once `v0.3.1` is tagged, use
-the following Gemfile entry.
+Consumers should pin an immutable Git tag in their Gemfile.
 
 ```ruby
 gem 'ncs_rubocop_conf',

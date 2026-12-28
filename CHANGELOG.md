@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1 - Unreleased
+## 0.3.1 - 2026-12-28
 
 - Update the reviewed RuboCop line from 1.89.x to 1.93.x. The development
   lockfile resolves RuboCop 1.93.0, rubocop-ast 1.54.0 and JSON 3.3.2.
@@ -13,7 +13,7 @@
 - Apply the existing exception rules to next-statement directives. Use
   `disable-next` or negative `next` operands for a single statement, name
   specific cops and keep the preceding rationale. The audit rejects `todo-next`.
-- Once tagged, pin `v0.3.1`, refresh the consumer lockfile and run the full
+- Pin `v0.3.1`, refresh the consumer lockfile and run the full
   consumer gate. Review single-statement directive regions and any references
   to the removed cop. Consumers can update JSON separately.
 
