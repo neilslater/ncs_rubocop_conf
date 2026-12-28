@@ -34,11 +34,15 @@ module NcsRuboCopConf
     end
 
     def suppressed_names
-      mode == 'push' ? directive.push_args.fetch('-', []) : directive.raw_cop_names.map(&:strip)
+      signed? ? directive.signed_args.fetch('-', []) : directive.raw_cop_names.map(&:strip)
     end
 
     def suppression?
-      %w[disable todo].include?(mode) || (mode == 'push' && suppressed_names.any?)
+      directive.disabled? || (signed? && suppressed_names.any?)
+    end
+
+    def signed?
+      directive.push? || directive.next?
     end
 
     def malformed?

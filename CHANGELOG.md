@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.1 - Unreleased
+
+- Update the reviewed RuboCop line from 1.89.x to 1.93.x. The development
+  lockfile resolves RuboCop 1.93.0, rubocop-ast 1.54.0 and JSON 3.3.2.
+  RuboCop now accepts JSON 3 while retaining compatibility with JSON 2.3
+  and later 2.x releases. The plugin constraints and Ruby 3.3 floor are unchanged.
+- With `NewCops: enable`, the base profile picks up `Lint/MisplacedMagicComment`,
+  `Style/DirectiveScope` and `Style/TimeNow`. The new `Lint/ArgumentMismatch`
+  and `Lint/SuperArgumentMismatch` checks require the opt-in project index
+  and `rubydex`. `Lint/CopDirectiveSyntax` supersedes `Style/DoubleCopDisableDirective`.
+- Apply the existing exception rules to next-statement directives. Use
+  `disable-next` or negative `next` operands for a single statement, name
+  specific cops and keep the preceding rationale. The audit rejects `todo-next`.
+- Once tagged, pin `v0.3.1`, refresh the consumer lockfile and run the full
+  consumer gate. Review single-statement directive regions and any references
+  to the removed cop. Consumers can update JSON separately.
+
 ## 0.3.0 - 2026-09-21
 
 - Audit regular Ruby scripts beneath the root `bin/` directory, including

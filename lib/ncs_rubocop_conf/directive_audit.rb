@@ -31,11 +31,11 @@ module NcsRuboCopConf
     end
 
     def directive_error(directive, lines)
-      return 'rubocop:todo directives are not permitted' if directive.mode == 'todo'
+      return "rubocop:#{directive.mode} directives are not permitted" if %w[todo todo-next].include?(directive.mode)
       return suppression_error(directive, lines) if directive.suppression?
-      return unless directive.mode == 'push' && directive.malformed?
+      return unless directive.signed? && directive.malformed?
 
-      'rubocop:push directive is malformed'
+      "rubocop:#{directive.mode} directive is malformed"
     end
 
     def suppression_error(directive, lines)

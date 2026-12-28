@@ -17,6 +17,9 @@ RSpec.describe NcsRuboCopConf::DirectiveAudit do
     'rubocop : disable Style/GlobalVars' => 'disable',
     "rubocop\t:\tdisable Style/GlobalVars" => 'disable',
     'rubocop : todo Style/GlobalVars' => 'todo',
+    'rubocop : todo-next Style/GlobalVars' => 'todo-next',
+    'rubocop:disable-next Style/GlobalVars -- annotation' => 'disable-next',
+    'rubocop : next +Layout/LineLength -Style/GlobalVars' => 'next',
     'rubocop:push -Style/GlobalVars' => 'push',
     'rubocop : push +Layout/LineLength -Style/GlobalVars' => 'push',
     'rubocop:push -Style/GlobalVars +Layout/LineLength' => 'push',
@@ -25,7 +28,7 @@ RSpec.describe NcsRuboCopConf::DirectiveAudit do
     'rubocop:disable Style/GlobalVars, Layout/LineLength -- annotation' => 'disable',
     'rubocop:push -Style/GlobalVars -- annotation' => 'push'
   }.each do |directive, mode|
-    message = mode == 'todo' ? 'directives are not permitted' : 'needs an immediately preceding rationale'
+    message = mode.start_with?('todo') ? 'directives are not permitted' : 'needs an immediately preceding rationale'
     it_behaves_like 'directive conformance', directive, "rubocop:#{mode} #{message}", []
   end
 
@@ -50,6 +53,23 @@ RSpec.describe NcsRuboCopConf::DirectiveAudit do
                   'rubocop:disable must name only specific cops', [2]
   it_behaves_like 'directive conformance', 'rubocop:push -Style/GlobalVars +Style/GlobalVars',
                   'rubocop:push needs an immediately preceding rationale', [2]
+  it_behaves_like 'directive conformance', 'rubocop:disable-next all',
+                  'rubocop:disable-next must name only specific cops', []
+  it_behaves_like 'directive conformance', 'rubocop:next -Style',
+                  'rubocop:next must name only specific cops', []
+  it_behaves_like 'directive conformance', 'rubocop:next ??? -Style/GlobalVars',
+                  'rubocop:next directive is malformed', [2]
+
+  ['disable-next Style/GlobalVars', 'next -Style/GlobalVars'].each do |directive|
+    it "limits a documented #{directive} to the following statement" do
+      source = "# RuboCop rationale: external DSL\n# rubocop:#{directive}\n$example = 1\n$example = 2\n"
+      expect(conformance(source)).to eq [[], [4]]
+    end
+  end
+
+  it 'restores an earlier disable after each temporary enable' do
+    expect(conformance(temporary_enable_source)).to eq [[], [4, 7]]
+  end
 
   it 'accepts documented multiple-cop suppression and restoration' do
     expect(conformance(documented_source)).to eq [[], [6]]
@@ -105,6 +125,20 @@ RSpec.describe NcsRuboCopConf::DirectiveAudit do
       # rubocop : enable Style/GlobalVars, Layout/LineLength
       # restored
       $example = 2
+    RUBY
+  end
+
+  def temporary_enable_source
+    <<~RUBY
+      # RuboCop rationale: external DSL
+      # rubocop:disable Style/GlobalVars
+      # rubocop:enable-next Style/GlobalVars
+      $example = 1
+      $example = 2
+      # rubocop:next +Style/GlobalVars
+      $example = 3
+      $example = 4
+      # rubocop:enable Style/GlobalVars
     RUBY
   end
 
