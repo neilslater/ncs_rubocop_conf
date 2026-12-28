@@ -114,11 +114,12 @@ RSpec.describe NcsRuboCopConf do
 
   def plugin_cops(root)
     source = <<~RUBY
+      require 'json'
       require 'rubocop'
       config = RuboCop::ConfigLoader.configuration_from_file('.rubocop.yml')
       puts JSON.generate(%w[Rake/Desc RSpec/ExampleLength].select { |name| config.key?(name) })
     RUBY
-    stdout, stderr, status = Open3.capture3(Gem.ruby, '-rjson', '-e', source, chdir: root.to_s)
+    stdout, stderr, status = Open3.capture3(Gem.ruby, '-e', source, chdir: root.to_s)
     raise stderr unless status.success?
 
     JSON.parse(stdout)
