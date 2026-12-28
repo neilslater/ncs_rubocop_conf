@@ -44,6 +44,14 @@ RSpec.describe NcsRuboCopConf do
     end
   end
 
+  it 'reports a next-statement TODO even with a rationale' do
+    source = "# RuboCop rationale: external DSL\n# rubocop:todo-next Style/GlobalVars\n$example = 1\n"
+    with_project('example.rb' => source) do |root|
+      expect(invoke(['--root', root.to_s]))
+        .to eq [1, "example.rb:2: rubocop:todo-next directives are not permitted\n1 exception audit offense(s)\n"]
+    end
+  end
+
   it 'describes the root option in help' do
     expect(invoke(['--help'])).to match [0, /Usage: ncs-rubocop-conf-audit \[--root PATH\].*Repository root to audit/m]
   end

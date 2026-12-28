@@ -22,7 +22,8 @@ RSpec.describe NcsRuboCopConf::DirectiveAudit do
     end
   end
 
-  ['disable Style/GlobalVars', 'push -Style/GlobalVars'].each do |operand|
+  ['disable Style/GlobalVars', 'push -Style/GlobalVars',
+   'disable-next Style/GlobalVars', 'next -Style/GlobalVars'].each do |operand|
     context "with #{operand}" do
       let(:mode) { operand.split.first }
 

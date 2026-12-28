@@ -2,5 +2,5 @@
 
 module NcsRuboCopConf
   # Version of the distributed policy and audit tool.
-  VERSION = '0.3.0'
+  VERSION = '0.3.1'
 end

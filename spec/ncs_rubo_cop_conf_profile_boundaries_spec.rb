@@ -30,6 +30,27 @@ RSpec.describe NcsRuboCopConf do
     end
   end
 
+  it 'flags a misplaced magic comment and an implicit request for the current time' do
+    source = "Time.new\n# frozen_string_literal: true\n"
+    with_rubocop_project(%w[base], 'sample.rb' => source) do |root|
+      expect(rubocop_cop_names(root, %w[sample.rb])).to include('Lint/MisplacedMagicComment', 'Style/TimeNow')
+    end
+  end
+
+  it 'accepts a leading magic comment and an explicit time constructor' do
+    source = "# frozen_string_literal: true\n\nputs Time.new(2026, 1, 1)\n"
+    with_rubocop_project(%w[base], 'sample.rb' => source) do |root|
+      expect(rubocop_cop_names(root, %w[sample.rb])).to be_empty
+    end
+  end
+
+  it 'prefers a next-statement directive over a single-statement region' do
+    source = "# rubocop:disable Style/GlobalVars\n$example = 1\n# rubocop:enable Style/GlobalVars\n"
+    with_rubocop_project(%w[base], 'sample.rb' => source) do |root|
+      expect(rubocop_cop_names(root, %w[sample.rb])).to include('Style/DirectiveScope')
+    end
+  end
+
   it 'retains the exact RSpec defaults' do
     with_rubocop_project(%w[base rspec], {}) do |root|
       config = rubocop_config(root)

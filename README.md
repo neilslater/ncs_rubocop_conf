@@ -4,8 +4,8 @@
 repositories. It is developed and tagged on GitHub, but is not published to
 RubyGems.
 
-Version 0.3.x supports Ruby 3.3 and later and constrains RuboCop/plugin updates
-to the reviewed 1.89.x, rubocop-rake 0.7.x, and rubocop-rspec 3.10.x lines.
+Version 0.3.1 supports Ruby 3.3 and later and constrains RuboCop/plugin updates
+to the reviewed RuboCop 1.93.x, rubocop-rake 0.7.x, and rubocop-rspec 3.10.x lines.
 Changing any of those lines is a policy upgrade that must be reviewed against
 the effective configuration and profile fixtures before release.
 
@@ -23,12 +23,13 @@ the effective configuration and profile fixtures before release.
   for files matching `**/ext/**/extconf.rb`, including arbitrary globals in
   those files. Other checks still run there; globals elsewhere remain checked.
 
-Consumers should pin an immutable Git tag:
+Consumers should pin an immutable Git tag. Once `v0.3.1` is tagged, use
+the following Gemfile entry.
 
 ```ruby
 gem 'ncs_rubocop_conf',
     github: 'neilslater/ncs_rubocop_conf',
-    tag: 'v0.3.0',
+    tag: 'v0.3.1',
     require: false
 ```
 
@@ -49,7 +50,7 @@ inherit_gem:
 ```
 
 Run `bundle exec ncs-rubocop-conf-audit` alongside RuboCop. The audit rejects a
-`.rubocop_todo.yml`, active `rubocop:todo` directives, nonspecific or
+`.rubocop_todo.yml`, active `rubocop:todo` and `rubocop:todo-next` directives, nonspecific or
 non-standalone suppressions, and exceptions without an immediately preceding,
 nonempty `# RuboCop rationale:` comment. Human review is still required before
 adding or retaining any repository-specific exception.
@@ -65,33 +66,33 @@ Style/GlobalVars:
 ```
 
 For source directives, the audit recognizes the reviewed RuboCop grammar,
-including whitespace around `:` and the mode. A `disable` must name specific
-cops (comma-separated for multiple cops). Every negative `push` operand must
-also name a specific cop; negative departments and `-all` are rejected. Both
-forms must be on their own line with an immediately preceding rationale:
+including whitespace around `:` and the mode. Both `disable` and `disable-next`
+must name specific cops (comma-separated for multiple cops). Every negative
+`push` or `next` operand must also name a specific cop. Negative departments
+and `-all` are rejected. Each suppression must appear on its own line with an
+immediately preceding rationale. For one statement, use `disable-next` or `next`.
 
 ```ruby
 # RuboCop rationale: the external DSL requires this global variable.
-# rubocop : disable Style/GlobalVars -- optional annotation
+# rubocop : disable-next Style/GlobalVars -- optional annotation
 $example = 1
-# rubocop:enable Style/GlobalVars
 
 # RuboCop rationale: the external DSL requires this global variable.
-# rubocop:push +Layout/LineLength -Style/GlobalVars
+# rubocop:next +Layout/LineLength -Style/GlobalVars
 $example = 2
-# rubocop:pop
 ```
 
 A trailing `-- annotation` is accepted but does not replace the preceding
-rationale. Bare or positive-only pushes and `pop`/`enable` restoration do not
-introduce new exceptions. Restoring a prior suppression does not excuse its
-original directive from the policy.
+rationale. Bare pushes, positive-only `push` or `next` directives, `pop`,
+`enable`, and `enable-next` do not introduce new exceptions. Restoring a prior
+suppression does not excuse its original directive from the policy.
 
 Strings, heredocs, and RuboCop's escaped `# # rubocop:...` examples are ignored.
 Ruby block comments are recognized as whole comment tokens; suppressing
 directives embedded in them do not qualify as standalone directives. Recognized
-`todo` forms are always rejected. Malformed `disable` and `push` forms are
-rejected even when RuboCop applies a parsed prefix. Unknown modes and
+`todo` and `todo-next` forms are always rejected. Malformed `disable`,
+`disable-next`, `push`, and `next` forms are rejected even when RuboCop
+applies a parsed prefix. Unknown modes and
 restoration syntax are left to RuboCop's own validation. Specific cop names may
 contain multiple namespace components; the audit checks their form, while
 RuboCop checks which cops are available.
@@ -171,7 +172,7 @@ claims that the syntax is invalid in RuboCop. We will consider extending support
 when a consuming repository needs it. Approval of an exception and support for
 its configuration syntax are separate questions.
 
-Version 0.3.0 reports these unsupported forms with a source location where
+Since 0.3.0, the audit reports these unsupported forms with a source location where
 available, and fails the audit instead of silently accepting the configuration.
 Invalid YAML and unexpected document/section shapes also fail. A rationale
 comment cannot override an unsupported-form diagnostic. Use the documented
