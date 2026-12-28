@@ -217,8 +217,8 @@ updated. Generated coverage and YARD output remain untracked and unpackaged.
 
 Run `bundle exec rake package_check` for an offline build, exact file-inventory
 check, disposable installation, and consumer profile/CLI smoke test using the
-already resolved dependencies. CI runs the complete gate on Ruby 3.3, 3.4, and
-4.0, with package integration on 4.0 and Bundler selected by the lockfile.
+already resolved dependencies. CI runs the complete gate on Ruby 3.3, 3.4, 4.0,
+and 4.1, with package integration on 4.0 and 4.1. The lockfile selects Bundler.
 
 When upgrading RuboCop or plugins, review changed defaults, new/renamed/removed
 cops, dependency resolution, directive grammar (including push/pop), and

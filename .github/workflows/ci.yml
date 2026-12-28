@@ -25,6 +25,7 @@ jobs:
           - '3.3'
           - '3.4'
           - '4.0'
+          - '4.1'
 
     steps:
       - name: Check out repository
@@ -41,5 +42,5 @@ jobs:
         run: bundle exec rake
 
       - name: Check installed package and consumer integration
-        if: matrix.ruby == '4.0'
+        if: matrix.ruby == '4.0' || matrix.ruby == '4.1'
         run: bundle exec rake package_check
